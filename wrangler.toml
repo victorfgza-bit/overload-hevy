@@ -1,0 +1,15 @@
+name = "overload"
+main = "worker/worker.js"
+compatibility_date = "2026-11-01"
+# Keep variables set in the dashboard on each deploy.
+keep_vars = true
+
+# The web app (./src) is served as static assets; /api/* falls through to the Worker.
+[assets]
+directory = "./src"
+
+[vars]
+ALLOWED_ORIGIN = "https://overload.victorfgza.workers.dev"
+
+# Secrets (Cloudflare dashboard > overload > Settings > Variables and Secrets, or `npx wrangler secret put NAME`):
+#   HEVY_CLIENT_ID, HEVY_CLIENT_SECRET, ANTHROPIC_API_KEY

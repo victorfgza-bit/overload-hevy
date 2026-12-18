@@ -28,7 +28,7 @@ worker/         one Cloudflare Worker: serves src/ and the API below
   worker.js     /api/config, /api/token (OAuth code exchange), /api/hevy/* (allow-listed proxy), /api/coach
   coach.js      Claude call: structured output, facts in, cited paragraphs out
 test/           node test/engine.test.mjs (no dependencies)
-tools/          make_demo.py (demo data), mock-server.mjs (local stand-in for the Worker), csv_to_api.py
+tools/          make_demo.py (demo data), mock-server.mjs (local stand-in for the Worker)
 ```
 
 - The engine runs in the browser for the UI and again in the Worker for the coach note, so both always agree.
@@ -39,20 +39,21 @@ tools/          make_demo.py (demo data), mock-server.mjs (local stand-in for th
 
 1. **Hevy app:** create an OAuth app at <https://developers.hevy.com/apps> with scopes `read-workout read-routine modify-routine` and redirect URI `https://overload.<your-subdomain>.workers.dev/`. Submit it for integration review.
 2. **Anthropic key:** create an API key in the Claude Console (or skip it: the app works without the coach note).
-3. **Worker:**
-   ```sh
-   cd worker
-   npm install
-   npx wrangler login
-   # edit wrangler.toml: ALLOWED_ORIGIN = "https://overload.<your-subdomain>.workers.dev"
-   npx wrangler secret put HEVY_CLIENT_ID
-   npx wrangler secret put HEVY_CLIENT_SECRET
-   npx wrangler secret put ANTHROPIC_API_KEY
-   npx wrangler deploy
-   ```
+3. **Worker**, either way:
+   - **From GitHub (no local tools):** Cloudflare dashboard → Workers & Pages → Create → *Continue with GitHub* → this repo. Build settings: root `/`, deploy command `npx wrangler deploy`. Then, in the Worker's *Settings → Variables and Secrets*, add the secrets `HEVY_CLIENT_ID`, `HEVY_CLIENT_SECRET` and `ANTHROPIC_API_KEY`.
+   - **From your machine:**
+     ```sh
+     npm install
+     npx wrangler login
+     npx wrangler secret put HEVY_CLIENT_ID
+     npx wrangler secret put HEVY_CLIENT_SECRET
+     npx wrangler secret put ANTHROPIC_API_KEY
+     npx wrangler deploy
+     ```
+   If your workers.dev subdomain is not `victorfgza`, change `ALLOWED_ORIGIN` in `wrangler.toml`.
 4. Open the Worker URL. The **Connect Hevy** button appears once `/api/config` answers.
 
-**Check before submitting:** the authorize URL (`https://hevy.com/oauth/authorize`) and token URL (`https://hevy.com/api/token`) match what other public Hevy Labs projects use, but confirm them, and the `PUT /v1/routines/{id}` body, against <https://developers.hevy.com/authentication> and the API reference.
+OAuth follows <https://developers.hevy.com/authentication> (authorize at `https://hevy.com/oauth/authorize`, token at `https://hevy.com/api/token`; scopes are set on the app, not in the URL). Routine updates send exercise notes as `pinned_notes`, as the current API reference asks.
 
 ## Run locally
 
