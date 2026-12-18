@@ -193,7 +193,8 @@ async function finishOAuth() {
 // ---------------- render ----------------
 function renderHeader() {
   const c = S.res.counts;
-  $('src').textContent = S.mode === 'demo' ? t().src_demo : t().src_live(S.workouts.length);
+  $('src').textContent = (S.mode === 'demo' ? t().src_demo : t().src_live(S.workouts.length))
+    + (S.authError ? (L === 'es' ? ' · No se pudo conectar con Hevy: ' : ' · Could not connect to Hevy: ') + S.authError : '');
   $('headline').textContent = t().headline(c);
   $('lede').textContent = t().lede;
   $('tally').innerHTML = [['progressing', ''], ['watch', ''], ['stalled', 'st']]
@@ -380,7 +381,8 @@ async function loadCoach() {
 
 async function boot(keepTab) {
   await loadConfig();
-  try { if (await finishOAuth()) S.mode = 'live'; } catch (err) { console.warn(err); }
+  S.authError = null;
+  try { if (await finishOAuth()) S.mode = 'live'; } catch (err) { console.warn(err); S.authError = String(err.message || err); }
   if (store.get('ov-token') && (cfg.backend || cfg.hosted)) {
     try { $('src').textContent = t().loading; const d = await loadLive(); Object.assign(S, d, { mode: 'live', now: new Date() }); }
     catch (err) { console.warn(err); store.del('ov-token'); S.mode = 'demo'; }
