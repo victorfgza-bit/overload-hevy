@@ -216,7 +216,7 @@ function renderHeader() {
   document.querySelectorAll('nav [data-tab]').forEach((b, i) => { b.textContent = t().tabs[i]; b.setAttribute('aria-selected', b.dataset.tab === S.tab); });
   $('lang').textContent = L === 'es' ? 'EN' : 'ES';
   document.documentElement.lang = L;
-  $('foot').textContent = t().footer;
+  $('foot').textContent = t().footer + ' '; { const a = document.createElement('a'); a.href = './privacy.html'; a.textContent = L === 'es' ? 'Privacidad' : 'Privacy'; $('foot').appendChild(a); }
   $('write').textContent = t().write;
   const hc = $('hdr-connect'); hc.hidden = !cfg.hosted; hc.textContent = S.mode === 'live' ? t().connOut : t().connectShort; hc.className = S.mode === 'live' ? 'ghostbtn' : 'btn';
   $('t-connect').hidden = cfg.hosted;

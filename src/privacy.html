@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overload – Privacy policy</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#0b0d10);--card:light-dark(#fff,#16191e);--fg:light-dark(#111318,#eef0f3);--mut:light-dark(#5b6270,#a3a9b4);--acc:light-dark(#1a7fff,#4aa3ff)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:32px auto;padding:28px 32px;background:var(--card);border-radius:18px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 6px}p,li{color:var(--fg)}.mut{color:var(--mut);margin:0}a{color:var(--acc)}
+ul{padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Privacy policy</h1>
+<p class="mut">Overload – progression coach for Hevy · last updated 18 December 2026</p>
+
+<h2>What Overload reads</h2>
+<p>When you connect your Hevy account, Overload asks for three permissions: read your workouts, read your routines, and edit your routines. It reads your workouts from roughly the last 120 days and your routines. It does not read your email, password, payment details or anything outside these permissions.</p>
+
+<h2>Where your data is processed</h2>
+<ul>
+<li>Your workouts are analysed in your own browser.</li>
+<li>A small server (a Cloudflare Worker) exchanges the sign-in code with Hevy and passes your requests to the Hevy API. It does not store your workouts, routines or profile. There is no database and workout data is not logged.</li>
+<li>For the weekly coach note, the server sends a summary of the engine's results (exercise names and numbers, no name, username or profile data) to an AI model that runs on Cloudflare Workers AI. The finished note is kept in the server's memory for up to 6 hours so it is not generated again on every visit, then discarded.</li>
+<li>Your Hevy access token is kept only in your browser tab's session storage and is gone when you close the tab.</li>
+</ul>
+
+<h2>What Overload writes</h2>
+<p>Overload changes a routine only when you tick each change, review exactly what will be sent, and confirm. It updates the weights and adds one coach line to that exercise's notes. Your own notes are kept.</p>
+
+<h2>What Overload never does</h2>
+<ul>
+<li>It does not sell, rent or share your data with anyone.</li>
+<li>It does not use your Hevy data to train AI models.</li>
+<li>It does not use cookies for tracking or advertising, and has no analytics.</li>
+</ul>
+
+<h2>Disconnecting</h2>
+<p>Press Disconnect in Overload to clear the token from your browser. To remove Overload's access completely, revoke it in your Hevy account settings. Because Overload stores nothing, there is nothing left to delete afterwards.</p>
+
+<h2>Contact</h2>
+<p>Questions about this policy: open an issue in the project's <a href="https://github.com/victorfgza-bit/overload-hevy">GitHub repository</a>.</p>
+
+<p><a href="./">← Back to Overload</a></p>
+</main>
+</body>
+</html>
