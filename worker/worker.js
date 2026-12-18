@@ -4,7 +4,7 @@
 //   Only the endpoints the app needs are allowed.
 // - POST /api/coach  : reads the user's Hevy data with their token, runs the same engine as the app,
 //   and asks Claude for a short note built only from the engine's facts.
-// Secrets: HEVY_CLIENT_ID, HEVY_CLIENT_SECRET, ANTHROPIC_API_KEY. Var: ALLOWED_ORIGIN (the app's URL origin).
+// Secrets: HEVY_CLIENT_ID, HEVY_CLIENT_SECRET, optional ANTHROPIC_API_KEY (else the free Workers AI binding AI). Var: ALLOWED_ORIGIN (the app's URL origin).
 // Stores nothing: no database, no logs of workout data.
 import { analyze, coachFacts } from '../src/engine.js';
 import { coachNote } from './coach.js';
@@ -61,7 +61,7 @@ export default {
     }
 
     if (url.pathname === '/api/config' && request.method === 'GET') {
-      return json(env, { client_id: env.HEVY_CLIENT_ID, scopes: 'read-workout read-routine modify-routine', coach: !!env.ANTHROPIC_API_KEY });
+      return json(env, { client_id: env.HEVY_CLIENT_ID, scopes: 'read-workout read-routine modify-routine', coach: !!(env.ANTHROPIC_API_KEY || env.AI) });
     }
 
     if (url.pathname === '/api/coach' && request.method === 'POST') {

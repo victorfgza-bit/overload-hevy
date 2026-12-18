@@ -21,7 +21,43 @@ You receive the output of a deterministic progression engine as JSON. Rules:
 - Plain, direct, encouraging but not hype. No emojis. Max 120 words in total.
 - Write in the language given in "lang".`;
 
+// Free path: Cloudflare Workers AI (10,000 free Neurons/day on Workers Free; a note costs ~40, and past the
+// allowance requests just fail until 00:00 UTC, nothing is billed). Used when no ANTHROPIC_API_KEY is set.
+const FREE_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+
+function parseNote(out) {
+  let v = out?.response ?? out?.choices?.[0]?.message?.content ?? out;
+  if (typeof v === 'string') {
+    const m = v.replace(/```(?:json)?/g, '').match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('no JSON in model output');
+    v = JSON.parse(m[0]);
+  }
+  if (!v || typeof v.headline !== 'string' || !Array.isArray(v.paragraphs)) throw new Error('bad note shape');
+  return v;
+}
+
+function clean(note, facts) {
+  const ids = new Set(facts.exercises.map((e) => e.id));
+  return {
+    headline: String(note.headline).slice(0, 200),
+    paragraphs: note.paragraphs.slice(0, 4).map((p) => ({ text: String(p.text || ''), refs: (Array.isArray(p.refs) ? p.refs : []).filter((r) => ids.has(r)) })).filter((p) => p.text),
+  };
+}
+
+async function freeNote(env, facts, lang) {
+  const messages = [
+    { role: 'system', content: SYSTEM + '\nReply with only a JSON object: {"headline": string, "paragraphs": [{"text": string, "refs": [exercise id, ...]}]}.' },
+    { role: 'user', content: JSON.stringify({ lang, ...facts }) },
+  ];
+  const base = { messages, max_completion_tokens: 1200, temperature: 0.3 };
+  let out;
+  try { out = await env.AI.run(FREE_MODEL, { ...base, response_format: { type: 'json_schema', json_schema: SCHEMA } }); }
+  catch { out = await env.AI.run(FREE_MODEL, base); }
+  return { ...clean(parseNote(out), facts), model: FREE_MODEL.split('/').pop() };
+}
+
 export async function coachNote(env, facts, lang) {
+  if (!env.ANTHROPIC_API_KEY) return freeNote(env, facts, lang);
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
   const res = await client.beta.messages.create({
     model: 'claude-opus-5-5',
@@ -34,8 +70,5 @@ export async function coachNote(env, facts, lang) {
   });
   if (res.stop_reason === 'refusal') throw new Error('the model declined to write the note');
   const text = res.content.find((b) => b.type === 'text')?.text;
-  const note = JSON.parse(text);
-  const ids = new Set(facts.exercises.map((e) => e.id));
-  note.paragraphs = note.paragraphs.map((p) => ({ text: p.text, refs: p.refs.filter((r) => ids.has(r)) }));
-  return { ...note, model: res.model };
+  return { ...clean(JSON.parse(text), facts), model: res.model };
 }

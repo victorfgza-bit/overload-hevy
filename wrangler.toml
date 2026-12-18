@@ -8,8 +8,12 @@ keep_vars = true
 [assets]
 directory = "./src"
 
+# Free AI for the coach note (Workers AI, free daily allowance). ANTHROPIC_API_KEY, if set, takes over.
+[ai]
+binding = "AI"
+
 [vars]
 ALLOWED_ORIGIN = "https://overload.victorfgza.workers.dev"
 
 # Secrets (Cloudflare dashboard > overload > Settings > Variables and Secrets, or `npx wrangler secret put NAME`):
-#   HEVY_CLIENT_ID, HEVY_CLIENT_SECRET, ANTHROPIC_API_KEY
+#   HEVY_CLIENT_ID, HEVY_CLIENT_SECRET, optional ANTHROPIC_API_KEY

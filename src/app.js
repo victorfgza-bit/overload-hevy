@@ -67,8 +67,8 @@ const T = {
     connText: 'La versión publicada se conecta con OAuth de Hevy (permisos: leer entrenos, leer y modificar rutinas). El secreto de la app vive solo en el backend; tu token se queda en esta pestaña. Esta vista previa no puede salir a internet, así que aquí solo funciona la demo.',
     connBackend: 'URL del backend', connClient: 'Client ID de la app de Hevy', connBtn: 'Conectar con Hevy', connOut: 'Desconectar', connDemo: 'Volver a la demo',
     loading: 'Leyendo tus entrenos…',
-    coachBy: (m, ex) => ex ? `Nota de ejemplo escrita por Claude (${m}) a partir de estos números. Con tu cuenta se genera en vivo.` : `Escrita por Claude (${m}) solo con los números de abajo. Pulsa un ejercicio para ver sus datos.`,
-    coachLoading: 'Claude está escribiendo tu nota de la semana…', coachFail: 'No se pudo generar la nota del entrenador; el resto funciona igual.',
+    coachBy: (m, ex) => ex ? `Nota de ejemplo escrita por IA (${m}) a partir de estos números. Con tu cuenta se genera en vivo.` : `Escrita por IA (${m}) solo con los números de abajo. Pulsa un ejercicio para ver sus datos.`,
+    coachLoading: 'La IA está escribiendo tu nota de la semana…', coachFail: 'No se pudo generar la nota del entrenador; el resto funciona igual.',
     connectShort: 'Conectar Hevy', connReady: 'Esta web ya está configurada: solo tienes que autorizar el acceso en Hevy.',
   },
   en: {
@@ -129,8 +129,8 @@ const T = {
     connText: 'The hosted version connects with Hevy OAuth (scopes: read workouts, read and modify routines). The app secret lives only in the backend; your token stays in this tab. This preview cannot reach the internet, so only the demo works here.',
     connBackend: 'Backend URL', connClient: 'Hevy app client ID', connBtn: 'Connect with Hevy', connOut: 'Disconnect', connDemo: 'Back to demo',
     loading: 'Reading your workouts…',
-    coachBy: (m, ex) => ex ? `Example note written by Claude (${m}) from these numbers. With your account it is generated live.` : `Written by Claude (${m}) from the numbers below only. Tap an exercise to see its data.`,
-    coachLoading: 'Claude is writing your weekly note…', coachFail: 'Could not generate the coach note; everything else still works.',
+    coachBy: (m, ex) => ex ? `Example note written by AI (${m}) from these numbers. With your account it is generated live.` : `Written by AI (${m}) from the numbers below only. Tap an exercise to see its data.`,
+    coachLoading: 'The AI is writing your weekly note…', coachFail: 'Could not generate the coach note; everything else still works.',
     connectShort: 'Connect Hevy', connReady: 'This site is already set up: you only need to authorise access in Hevy.',
   },
 };
@@ -233,8 +233,8 @@ function renderCoach() {
     (p.refs.length ? `<div class="refs-row">${p.refs.filter((r) => names.has(r)).map((r) => `<button class="ref-chip" data-ref="${esc(r)}">${esc(names.get(r))}</button>`).join('')}</div>` : '');
   const [first, ...rest] = note.paragraphs;
   box.innerHTML = `<div class="lbl">${ICON.spark}${esc(t().coachLbl)}</div><h2>${esc(note.headline)}</h2>` + (first ? para(first) : '') +
-    (rest.length ? `<details class="more"><summary>${esc(t().readAll)}</summary>${rest.map(para).join('')}<p class="by">${esc(t().coachBy(c.model || 'Claude', !!c.example))}</p></details>`
-      : `<p class="by">${esc(t().coachBy(c.model || 'Claude', !!c.example))}</p>`);
+    (rest.length ? `<details class="more"><summary>${esc(t().readAll)}</summary>${rest.map(para).join('')}<p class="by">${esc(t().coachBy(c.model || 'AI', !!c.example))}</p></details>`
+      : `<p class="by">${esc(t().coachBy(c.model || 'AI', !!c.example))}</p>`);
 }
 
 function jumpTo(key) {
