@@ -1,0 +1,8 @@
+{
+  "name": "overload-worker",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.22.0" },
+  "devDependencies": { "wrangler": "^4" }
+}

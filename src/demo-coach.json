@@ -1,0 +1,68 @@
+{
+ "en": {
+  "headline": "Add 5 kg to triceps pushdowns and stop grinding incline presses to failure",
+  "paragraphs": [
+   {
+    "text": "Triceps pushdown: you have done 40 kg x 12/12/12 two sessions running, the top of your range. Go to 45 kg and restart at 10 reps.",
+    "refs": [
+     "93A552C6"
+    ]
+   },
+   {
+    "text": "Incline dumbbell press has not moved for 13 weeks, and every set in recent sessions was at RPE 9.5 or higher, dropping 2-3 reps by the last set. Keep 32.5 kg and leave 1-2 reps in reserve for three weeks.",
+    "refs": [
+     "07B38369"
+    ]
+   },
+   {
+    "text": "Weighted dips stalled after the jump from 20 to 25 kg (+25%). Leg curl jumped 10% and your first set now misses 10 reps: drop to 50 kg. Lateral raises are ready for 14 kg.",
+    "refs": [
+     "29472BE1",
+     "B8127AD1",
+     "422B08F1"
+    ]
+   },
+   {
+    "text": "Check two weight changes: hack squat went from 120 to 90 kg, rear delt fly from 20 to 10 kg.",
+    "refs": [
+     "1E42FD5F",
+     "C315DC2A"
+    ]
+   }
+  ]
+ },
+ "es": {
+  "headline": "Sube 5 kg en el jalón de tríceps y deja de llevar el press inclinado al fallo",
+  "paragraphs": [
+   {
+    "text": "Jalón de tríceps: llevas dos sesiones con 40 kg × 12/12/12, el techo de tu rango. Pasa a 45 kg y vuelve a empezar en 10 reps.",
+    "refs": [
+     "93A552C6"
+    ]
+   },
+   {
+    "text": "El press inclinado con mancuernas lleva 13 semanas sin moverse, con todas las series recientes a RPE 9,5 o más y 2-3 reps menos en la última. Mantén 32,5 kg y deja 1-2 reps en recámara durante tres semanas.",
+    "refs": [
+     "07B38369"
+    ]
+   },
+   {
+    "text": "Los fondos se estancaron tras saltar de 20 a 25 kg (+25 %). En el curl tumbado subiste un 10 % y la primera serie ya no llega a 10: baja a 50 kg. Las elevaciones laterales ya piden 14 kg.",
+    "refs": [
+     "29472BE1",
+     "B8127AD1",
+     "422B08F1"
+    ]
+   },
+   {
+    "text": "Revisa dos cambios de peso: la hack pasó de 120 a 90 kg y los vuelos posteriores de 20 a 10 kg.",
+    "refs": [
+     "1E42FD5F",
+     "C315DC2A"
+    ]
+   }
+  ]
+ },
+ "model": "claude-opus-5-5",
+ "example": true
+}

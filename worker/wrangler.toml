@@ -1,0 +1,13 @@
+name = "overload"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# The web app (../src) is served as static assets; /api/* falls through to the Worker.
+[assets]
+directory = "../src"
+
+[vars]
+ALLOWED_ORIGIN = "https://overload.YOUR-SUBDOMAIN.workers.dev"
+
+# Secrets (set with `npx wrangler secret put NAME`):
+#   HEVY_CLIENT_ID, HEVY_CLIENT_SECRET, ANTHROPIC_API_KEY
