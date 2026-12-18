@@ -15,7 +15,7 @@ const T = {
     headline: (c) => c.stalled ? `${c.stalled} ejercicios estancados; el resto, con su peso de hoy` : 'Todo progresa: estos son tus pesos de hoy',
     lede: 'Lee tus entrenos de Hevy, aplica doble progresión a cada ejercicio, explica por qué se estanca y escribe los pesos en tu rutina cuando tú lo apruebas.',
     tally: ['progresando', 'en vigilancia', 'estancados'],
-    tabs: ['Próxima sesión', 'Estancamientos', 'Cómo decide', 'Conectar'],
+    tabs: ['Hoy', 'Estancados', 'Cómo decide', 'Conectar'],
     act: { increase: 'Sube', hold: 'Mantén', decrease: 'Baja', harder: 'Más difícil' },
     last: 'Última', reps: 'reps', cols: ['Serie', 'Anterior', 'kg', 'Reps'], coachLbl: 'Nota del entrenador', readAll: 'Leer la nota completa', more: (n) => n === 1 ? 'Otra causa posible' : `Otras ${n} causas posibles`, jsonLbl: 'Ver el JSON que se envía',
     why: {
@@ -29,7 +29,7 @@ const T = {
     inferred: 'rango estimado de tu historial (la rutina no tiene rango de reps)',
     anomaly: (x) => `Revisa: el peso pasó de ${kg(x.from)} a ${kg(x.to)} kg el ${fmtDate(x.date)}. ¿Cambio de máquina o de forma de apuntar? Solo analizo desde ahí.`,
     apply: 'Aplicar', selected: (n) => n === 1 ? '1 cambio seleccionado' : `${n} cambios seleccionados`,
-    write: 'Escribir en mi rutina de Hevy',
+    write: 'Escribir en Hevy',
     prevTitle: (t) => `Cambios para la rutina ${t}`,
     prevDemo: 'Modo demo: no se envía nada. Esto es exactamente lo que se mandaría a Hevy (PUT /v1/routines/{id}). Tus notas se conservan; la línea del coach empieza por 🤖.',
     prevLive: 'Revisa los cambios. Se escriben en tu rutina y los verás al empezar el entreno en Hevy.',
@@ -77,7 +77,7 @@ const T = {
     headline: (c) => c.stalled ? `${c.stalled} exercises have stalled; the rest have today's weight ready` : "Everything is progressing: here are today's weights",
     lede: 'Reads your Hevy workouts, applies double progression to every exercise, explains why a lift stalls, and writes the weights into your routine once you approve them.',
     tally: ['progressing', 'to watch', 'stalled'],
-    tabs: ['Next session', 'Plateaus', 'How it decides', 'Connect'],
+    tabs: ['Today', 'Plateaus', 'How it works', 'Connect'],
     act: { increase: 'Add weight', hold: 'Hold', decrease: 'Drop', harder: 'Harder' },
     last: 'Last', reps: 'reps', cols: ['Set', 'Previous', 'kg', 'Reps'], coachLbl: 'Coach note', readAll: 'Read the full note', more: (n) => n === 1 ? 'One more possible cause' : `${n} more possible causes`, jsonLbl: 'See the JSON that is sent',
     why: {
@@ -91,7 +91,7 @@ const T = {
     inferred: 'range estimated from your history (the routine has no rep range)',
     anomaly: (x) => `Check this: the weight went from ${kg(x.from)} to ${kg(x.to)} kg on ${fmtDate(x.date)}. New machine, or a change in how you log it? Analysis starts from there.`,
     apply: 'Apply', selected: (n) => n === 1 ? '1 change selected' : `${n} changes selected`,
-    write: 'Write to my Hevy routine',
+    write: 'Write to Hevy',
     prevTitle: (t) => `Changes for routine ${t}`,
     prevDemo: 'Demo mode: nothing is sent. This is exactly what would go to Hevy (PUT /v1/routines/{id}). Your notes are kept; the coach line starts with 🤖.',
     prevLive: 'Review the changes. They are written into your routine and show up when you start the workout in Hevy.',
@@ -191,6 +191,14 @@ async function finishOAuth() {
 }
 
 // ---------------- render ----------------
+// Spanish names for the exercises in the demo (Hevy itself returns names in the user's app language).
+const NAMES_ES = { '1E42FD5F': 'Sentadilla hack (máquina)', '0EB695C9': 'Prensa horizontal (máquina)', 'B8127AD1': 'Curl femoral tumbado (máquina)',
+  '72CFFAD5': 'Peso muerto rumano (mancuernas)', 'E05C2C38': 'Elevación de gemelos de pie (máquina)', '99D5F10E': 'Rueda abdominal',
+  '6A6C31A5': 'Jalón al pecho (polea)', '6A8D3193': 'Remo en T con apoyo de pecho', '1E9A6B8E': 'Curl predicador (máquina)',
+  'C315DC2A': 'Pájaros en polea', '07B38369': 'Press inclinado con mancuernas', '9930DF71': 'Press de hombros sentado (mancuernas)',
+  '29472BE1': 'Fondos lastrados', '93A552C6': 'Jalón de tríceps (polea)', '422B08F1': 'Elevaciones laterales (mancuernas)',
+  'C3BCABB3': 'Remo sentado en polea, agarre ancho' };
+const nm = (key, title) => (L === 'es' && S.mode === 'demo' && NAMES_ES[key]) || title;
 const svgI = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
   increase: svgI('<path d="M12 19V5M5 12l7-7 7 7"/>'), decrease: svgI('<path d="M12 5v14M5 12l7 7 7-7"/>'),
@@ -210,7 +218,8 @@ function renderHeader() {
   document.documentElement.lang = L;
   $('foot').textContent = t().footer;
   $('write').textContent = t().write;
-  const hc = $('hdr-connect'); hc.hidden = !cfg.hosted || S.mode === 'live'; hc.textContent = t().connectShort;
+  const hc = $('hdr-connect'); hc.hidden = !cfg.hosted; hc.textContent = S.mode === 'live' ? t().connOut : t().connectShort; hc.className = S.mode === 'live' ? 'ghostbtn' : 'btn';
+  $('t-connect').hidden = cfg.hosted;
 }
 
 function renderCoach() {
@@ -219,7 +228,7 @@ function renderCoach() {
   if (S.coachState === 'error') { box.innerHTML = `<p class="by">${esc(t().coachFail)}</p>`; return; }
   const c = S.coach; if (!c) { box.innerHTML = ''; return; }
   const note = c.example ? c[L] : c;
-  const names = new Map(S.res.exercises.map((a) => [a.key, a.title]));
+  const names = new Map(S.res.exercises.map((a) => [a.key, nm(a.key, a.title)]));
   const para = (p) => `<p>${esc(p.text)}</p>` +
     (p.refs.length ? `<div class="refs-row">${p.refs.filter((r) => names.has(r)).map((r) => `<button class="ref-chip" data-ref="${esc(r)}">${esc(names.get(r))}</button>`).join('')}</div>` : '');
   const [first, ...rest] = note.paragraphs;
@@ -263,10 +272,10 @@ function renderNext() {
     const c = t().cols;
     return `<article class="ex" data-key="${esc(a.key)}">
       <div class="ex-h"><span class="ico ${a.action}">${ICON[a.action]}</span>
-        <div class="ex-t"><b>${esc(a.title)}</b><span class="${a.action}"><em>${esc(t().act[a.action])}</em> · ${esc(a.range.lo)}–${esc(a.range.hi)} ${t().reps} · ${esc(t().rir[a.rir])}</span></div>
-        <label class="sw"><span>${t().apply}</span><input type="checkbox" role="switch" data-k="${esc(a.key)}" ${S.approved.has(a.key) ? 'checked' : ''} aria-label="${esc(t().apply + ': ' + a.title)}"></label></div>
-      <table class="sets"><thead><tr><th>${c[0]}</th><th>${c[1]}</th><th>${c[2]}</th><th>${c[3]}</th></tr></thead><tbody>${body}</tbody></table>
-      <p class="why">${esc(t().why[a.action](a))} ${t().last}: ${fmtDate(a.last.date)}.</p>${flags}
+        <div class="ex-t"><b>${esc(nm(a.key, a.title))}</b><span class="${a.action}"><em>${esc(t().act[a.action])}</em> · ${esc(a.range.lo)}–${esc(a.range.hi)} ${t().reps} · ${esc(t().rir[a.rir])}</span></div>
+        <label class="sw"><span>${t().apply}</span><input type="checkbox" role="switch" data-k="${esc(a.key)}" ${S.approved.has(a.key) ? 'checked' : ''} aria-label="${esc(t().apply + ': ' + nm(a.key, a.title))}"></label></div>
+      <table class="sets"><thead><tr><th>${c[0]}</th><th>${c[1]} · ${fmtDate(a.last.date)}</th><th>${c[2]}</th><th>${c[3]}</th></tr></thead><tbody>${body}</tbody></table>
+      <p class="why">${esc(t().why[a.action](a))}</p>${flags}
     </article>`;
   }).join('');
   const n = rows.filter(({ a }) => S.approved.has(a.key)).length;
@@ -299,7 +308,7 @@ function renderStalls() {
       <p class="ev">${esc(ev(c.evidence))}</p><p class="fix">${esc(fill(fix, c.evidence))}</p><div class="ref">${esc(REFS[c.ref] || '')}</div></div>`; };
   $('stalls').innerHTML = `<h2 class="sec">${t().stallTitle}</h2>` + (list.length ? list.map((a) => `
     <article class="card ${a.status}" data-key="${esc(a.key)}">
-      <div class="card-h"><h3>${esc(a.title)}</h3><span class="badge">${esc(t().weeks(a.weeksSince, a))}</span></div>
+      <div class="card-h"><h3>${esc(nm(a.key, a.title))}</h3><span class="badge">${esc(t().weeks(a.weeksSince, a))}</span></div>
       <div class="meta">${esc(t().last)}: ${esc(kg(a.last.weight))} kg × ${esc(a.last.reps.join('/'))} · ${esc(t().sessions(a.sinceProgress))} · ${esc(a.range.lo)}–${esc(a.range.hi)} ${t().reps}</div>
       ${a.anomaly ? `<p class="flag">${esc(t().anomaly(a.anomaly))}</p>` : ''}
       <div class="grid2"><div>${spark(a)}</div><div>${a.causes.length ? cause(a.causes[0]) : ''}
@@ -340,7 +349,7 @@ function showPreview() {
   if (!patch.changes.length) { box.textContent = t().noChanges; return; }
   const json = JSON.stringify(patch.body, null, 2);
   box.innerHTML = `<h3>${esc(t().prevTitle(patch.title))}</h3><p class="muted">${S.mode === 'demo' ? t().prevDemo : t().prevLive}</p>
-    <ul class="diff">${patch.changes.map((c) => `<li><b>${esc(c.title)}</b>: ${c.from === c.to ? esc(kg(c.to)) + ' kg' : `${esc(kg(c.from))} → <b>${esc(kg(c.to))} kg</b>`}<span class="note">🤖 ${esc(c.note)}</span></li>`).join('')}</ul>
+    <ul class="diff">${patch.changes.map((c) => `<li><b>${esc(nm(c.key, c.title))}</b>: ${c.from === c.to ? esc(kg(c.to)) + ' kg' : `${esc(kg(c.from))} → <b>${esc(kg(c.to))} kg</b>`}<span class="note">🤖 ${esc(c.note)}</span></li>`).join('')}</ul>
     <div class="acts">
       ${S.mode === 'live' ? `<button class="btn" id="confirm">${t().confirm}</button>` : ''}
       <button class="btn sec" id="copy">${t().copy}</button><span class="muted" id="wmsg"></span></div>
@@ -362,7 +371,7 @@ document.addEventListener('click', (e) => {
   if (e.target.id === 'lang') { L = L === 'es' ? 'en' : 'es'; prefs.set('ov-lang', L); render(); if (S.mode === 'live') loadCoach(); return; }
   if (e.target.id === 'write') { showPreview(); return; }
   const ref = e.target.closest('[data-ref]'); if (ref) { jumpTo(ref.dataset.ref); return; }
-  if (e.target.id === 'hdr-connect') { startOAuth(); return; }
+  if (e.target.id === 'hdr-connect') { if (S.mode === 'live') { store.del('ov-token'); boot(); } else startOAuth(); return; }
   if (e.target.id === 'oauth') {
     if (!cfg.hosted) { cfg.backend = $('cfg-backend').value.trim(); cfg.client = $('cfg-client').value.trim(); prefs.set('ov-backend', cfg.backend); prefs.set('ov-client', cfg.client); }
     if (cfg.client) startOAuth(); return;
@@ -376,7 +385,7 @@ document.addEventListener('change', (e) => {
 });
 addEventListener('hashchange', () => { const h = location.hash.slice(1); S.tab = ['stall', 'how', 'connect'].includes(h) ? h : 'next'; render(); });
 addEventListener('claude:export', (e) => e.detail?.setRows?.('#rows', routineRows().map(({ a }) => ({
-  Exercise: a.title, Action: t().act[a.action], Weight: kg(a.next.weight), Reps: a.next.reps.join('/'), Why: t().why[a.action](a) }))));
+  Exercise: nm(a.key, a.title), Action: t().act[a.action], Weight: kg(a.next.weight), Reps: a.next.reps.join('/'), Why: t().why[a.action](a) }))));
 
 // ---------------- boot ----------------
 async function loadConfig() {
