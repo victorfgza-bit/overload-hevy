@@ -4,130 +4,200 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Overload coach</title>
-<meta name="claude:search" content="Prototype of a progression coach for Hevy workout data. It reads past workouts and routines, prescribes the weight and reps for the next session with double progression, flags stalled exercises with their likely cause and evidence, and previews the change it would write back to the Hevy routine. Swiss timetable look: white, black and signal red with large numerals.">
+<meta name="claude:search" content="Progression coach for Hevy workout data. It reads past workouts and routines, prescribes the weight and reps for the next session with double progression, shows each exercise as a set table with the previous session beside today's target, flags stalled exercises with their likely cause and evidence, and writes approved changes back to the Hevy routine. Clean light or dark cards with a blue accent, like a workout tracker app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0e0e0e,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f4f4f4,#181818);--red:#e4002b;--amber:light-dark(#b35c00,#ffb060);--ok:light-dark(#0e0e0e,#f2f2f2)}
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f3f5,#0b0d10);--card:light-dark(#fff,#16191e);--ink:light-dark(#121417,#f1f3f5);--grey:light-dark(#687080,#9aa3ae);
+--line:light-dark(#e6e8eb,#262b31);--soft:light-dark(#f6f7f9,#1d2127);--acc:light-dark(#1a7fff,#4aa3ff);--acc-soft:light-dark(#e8f2ff,#14263d);
+--red:light-dark(#e5392f,#ff6a5f);--red-soft:light-dark(#fdecea,#3a1a18);--amber:light-dark(#c77700,#ffb547);--amber-soft:light-dark(#fff4e0,#33260f);
+--r:16px;--shadow:light-dark(0 1px 2px rgb(16 24 40/.06),none)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-header.band{border-top:10px solid var(--ink);padding-bottom:12px}
-.brand{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
-.brand b{font-stretch:112%;font-weight:800;font-size:20px}
-.brand span{color:var(--grey);font-size:14px}
-h1{font-stretch:112%;font-weight:800;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:18px 0 8px;max-width:22ch}
-.lede{color:var(--grey);max-width:68ch;margin:0}
-.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:3px solid var(--ink);margin-top:22px}
-.tally div{padding:10px 12px 4px 0}
-.tally strong{display:block;font-stretch:112%;font-weight:800;font-size:clamp(40px,7vw,76px);line-height:1}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:880px;margin:0 auto;padding-inline:max(4vw,16px)}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;padding-block:14px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;letter-spacing:-.01em}
+.logo svg{width:30px;height:30px;flex:none}
+.top .sp{flex:1}
+.ghostbtn{background:none;border:0;border-radius:10px;padding:8px 10px;min-height:40px;min-width:44px;font-weight:600;font-size:14px;color:var(--grey);cursor:pointer}
+.ghostbtn:hover{background:var(--card)}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:11px 18px;min-height:44px;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(1.06)}
+.btn.sec{background:var(--acc-soft);color:var(--acc)}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+
+/* summary */
+.hero{padding-block:6px 4px}
+.src{font-size:13px;color:var(--grey);margin:0 0 6px}
+h1{font-size:clamp(26px,4.4vw,36px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
+.lede{color:var(--grey);margin:0;max-width:62ch;font-size:15px}
+.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.tally div{background:var(--card);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.tally strong{display:block;font-size:clamp(26px,4.4vw,34px);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.tally small{font-size:13px;color:var(--grey);display:flex;align-items:center;gap:6px}
+.tally small::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.tally .w small::before{background:var(--amber)}.tally .st small::before{background:var(--red)}
 .tally .st strong{color:var(--red)}
-.tally small{font-size:14px;color:var(--grey)}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-inline:max(5vw,16px)}
-nav button{flex:none;background:none;border:0;border-bottom:4px solid transparent;color:var(--ink);font:600 16px Archivo,sans-serif;padding:14px 10px 10px;min-height:48px;cursor:pointer}
-nav button[aria-selected=true]{border-color:var(--red)}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.lang{margin-left:auto}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
-.chip{border:2px solid var(--ink);background:none;color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;font:600 15px Archivo,sans-serif;cursor:pointer}
+
+/* coach note */
+.coach{background:var(--card);border-radius:var(--r);padding:18px 20px;margin-top:12px;box-shadow:var(--shadow)}
+.coach:empty{display:none}
+.coach .lbl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:6px}
+.coach .lbl svg{width:18px;height:18px}
+.coach h2{font-size:19px;line-height:1.3;margin:0 0 8px;letter-spacing:-.01em}
+.coach p{margin:0 0 8px;font-size:15px}
+.refs-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.ref-chip{border:0;background:var(--acc-soft);color:var(--acc);border-radius:999px;font-weight:600;font-size:13px;padding:5px 11px;min-height:32px;cursor:pointer}
+.by{font-size:12.5px;color:var(--grey);margin:4px 0 0}
+
+/* tabs */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin-top:18px}
+.seg{display:flex;gap:4px;background:var(--card);border-radius:14px;padding:4px;margin-block:10px;overflow-x:auto;box-shadow:var(--shadow)}
+.seg button{flex:1 0 auto;background:none;border:0;border-radius:10px;padding:9px 12px;min-height:40px;font-weight:600;font-size:14px;color:var(--grey);cursor:pointer;white-space:nowrap}
+.seg button[aria-selected=true]{background:var(--acc);color:#fff}
+
+main{padding-bottom:110px}
+h2.sec{font-size:20px;margin:8px 0 12px;letter-spacing:-.01em}
+
+/* routine chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chip{flex:none;border:0;background:var(--card);border-radius:999px;padding:9px 16px;min-height:40px;font-weight:600;font-size:14px;cursor:pointer;box-shadow:var(--shadow)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.row{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto;gap:4px 18px;padding:16px 0;border-top:1px solid var(--line);align-items:start}
-.big{font-stretch:112%;font-weight:800;font-size:clamp(30px,5vw,44px);line-height:1}
-.big small{font-size:16px;font-weight:600}
-.reps{font-weight:700;font-size:18px;margin-top:4px}
-.name{font-weight:700;font-size:17px;line-height:1.3}
-.why{color:var(--grey);font-size:15px;margin:4px 0 0}
-.pill{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:4px;margin-right:6px;vertical-align:2px;border:1.5px solid currentColor}
-.p-increase{color:var(--red)}.p-decrease{color:var(--amber)}.p-hold{color:var(--grey)}.p-harder{color:var(--red)}
-.flag{font-size:14px;margin:6px 0 0;padding:6px 10px;background:var(--soft);border-left:3px solid var(--amber)}
-.toggle{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:44px}
-.toggle input{width:22px;height:22px;accent-color:var(--red)}
-.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:3px solid var(--ink);padding-top:16px;margin-top:4px}
-.btn{background:var(--red);color:#fff;border:0;border-radius:6px;padding:12px 20px;min-height:48px;font:700 16px Archivo,sans-serif;cursor:pointer}
-.btn.ghost{background:none;color:var(--ink);border:2px solid var(--ink)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.panel{background:var(--soft);padding:18px;margin-top:16px;border-radius:6px}
-.panel h3{margin:0 0 8px;font-stretch:112%}
-.diff{list-style:none;padding:0;margin:0 0 12px}
-.diff li{padding:6px 0;border-bottom:1px solid var(--line)}
-pre{overflow-x:auto;background:var(--bg);padding:12px;font-size:13px;max-height:320px;border:1px solid var(--line)}
-.card{border-top:3px solid var(--ink);padding:16px 0 22px}
-.card.watch{border-color:var(--grey)}
-.card header{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
-.card h3{margin:0;font-size:20px;font-stretch:108%}
-.weeks{font-stretch:112%;font-weight:800;font-size:28px;color:var(--red)}
-.card.watch .weeks{color:var(--grey)}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;margin-top:10px}
-svg.spark{width:100%;height:120px;display:block}
-.cause{padding:10px 0;border-top:1px solid var(--line)}
-.cause:first-child{border-top:0;padding-top:0}
-.cause b{display:block}
-.cause p{margin:2px 0;font-size:15px}
+
+/* exercise card (set table like a workout log) */
+.ex{background:var(--card);border-radius:var(--r);padding:16px 16px 12px;margin-bottom:12px;box-shadow:var(--shadow);transition:outline-color .2s}
+.ex-h{display:flex;align-items:center;gap:12px}
+.ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--soft);color:var(--grey)}
+.ico svg{width:20px;height:20px}
+.ico.increase,.ico.harder{background:var(--acc-soft);color:var(--acc)}
+.ico.decrease{background:var(--amber-soft);color:var(--amber)}
+.ex-t{flex:1}
+.ex-t b{display:block;color:var(--acc);font-size:16px;line-height:1.25}
+.ex-t span{font-size:13px;color:var(--grey)}
+.ex-t span em{font-style:normal;font-weight:700}
+.ex-t .increase em,.ex-t .harder em{color:var(--acc)}.ex-t .decrease em{color:var(--amber)}
+.sw{position:relative;display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--grey);cursor:pointer;min-height:44px}
+.sw input{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:999px;background:var(--line);margin:0;cursor:pointer;transition:background .15s;position:relative}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.25);transition:transform .15s}
+.sw input:checked{background:var(--acc)}.sw input:checked::after{transform:translateX(18px)}
+.sets{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
+.sets th{font-size:12px;font-weight:600;color:var(--grey);text-align:left;padding:4px 6px}
+.sets td{padding:7px 6px;font-size:15px}
+.sets tr:nth-child(even) td{background:var(--soft)}
+.sets td:first-child,.sets th:first-child{width:3.2em;text-align:center}.sets th:nth-child(3),.sets th:nth-child(4){width:4.6em}
+.sets td:first-child{font-weight:700;border-radius:8px 0 0 8px}.sets td:last-child{border-radius:0 8px 8px 0}
+.sets .prev{color:var(--grey)}
+.sets .now{font-weight:700}
+.sets .up{color:var(--acc)}.sets .down{color:var(--amber)}
+.why{font-size:14px;color:var(--grey);margin:10px 2px 0}
+.flag{font-size:13.5px;margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--amber-soft);color:var(--ink)}
+.banner{background:var(--red-soft);border-radius:var(--r);padding:14px 16px;margin-bottom:12px;font-size:15px}
+
+/* action bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.bar .in{max-width:848px;margin:0 auto;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.bar .muted{font-size:14px}
+.panel{background:var(--card);border-radius:var(--r);padding:18px;margin-top:4px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 6px;font-size:17px}
+.diff{list-style:none;padding:0;margin:12px 0}
+.diff li{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.diff .note{display:block;font-size:13px;color:var(--grey)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+details.json{margin-top:12px}
+details.json summary{cursor:pointer;font-size:14px;color:var(--grey);min-height:32px}
+pre{overflow-x:auto;background:var(--soft);border-radius:10px;padding:12px;font-size:12.5px;max-height:300px;margin:8px 0 0}
+.muted{color:var(--grey);font-size:14px}
+
+/* plateaus */
+.card{background:var(--card);border-radius:var(--r);padding:18px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card-h{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+.card h3{margin:0;font-size:17px;color:var(--acc)}
+.badge{font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--red-soft);color:var(--red);white-space:nowrap}
+.card.watch .badge{background:var(--amber-soft);color:var(--amber)}
+.card .meta{font-size:13.5px;color:var(--grey);margin-top:2px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px;margin-top:12px;align-items:start}
+svg.spark{width:100%;height:110px;display:block}
+.cap{font-size:12px;color:var(--grey);margin-top:4px}
+.cause b{display:block;font-size:15px}
+.cause .conf{font-weight:500;color:var(--grey);font-size:13px}
+.cause p{margin:4px 0 0;font-size:14.5px}
 .cause .ev{color:var(--grey)}
-.conf{font-size:13px;color:var(--grey)}
-.ref{font-size:13px;color:var(--grey)}
-.btn.small{padding:8px 14px;min-height:44px;font-size:15px}
-.coach{margin-top:22px;border-left:6px solid var(--red);padding:4px 0 4px 18px;max-width:880px}
-.coach h2{font-stretch:108%;font-size:clamp(20px,2.6vw,26px);line-height:1.2;margin:0 0 8px}
-.coach p{margin:0 0 8px}
-.coach .refs-row{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 10px}
-.coach .ref-chip{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;font:600 13px Archivo,sans-serif;padding:4px 10px;min-height:32px;cursor:pointer}
-.coach .by{font-size:13px;color:var(--grey)}
-.row.hl,.card.hl{outline:3px solid var(--red);outline-offset:4px}
-.banner{border:3px solid var(--red);padding:14px 16px;margin-bottom:18px}
-.rules{columns:2 320px;column-gap:40px;padding-left:20px}
-.rules li{margin-bottom:10px;break-inside:avoid}
-.refs{font-size:14px;color:var(--grey);padding-left:20px}
+.cause .fix{background:var(--acc-soft);border-radius:10px;padding:8px 12px;margin-top:8px}
+.ref{font-size:12px;color:var(--grey);margin-top:6px}
+details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+details.more summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--acc);min-height:36px;display:flex;align-items:center}
+details.more .cause{padding-top:10px}
+.ex.hl,.card.hl{outline:3px solid var(--acc);outline-offset:2px}
+
+/* how + connect */
+.rules{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.rules li{background:var(--card);border-radius:var(--r);padding:14px 16px;font-size:15px;box-shadow:var(--shadow)}
+.rules b{display:block;margin-bottom:2px}
+.refs{font-size:13.5px;color:var(--grey);padding-left:18px}
 .connect{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
 label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
-input[type=text],input[type=url]{font:16px Archivo,sans-serif;padding:10px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
-.muted{color:var(--grey);font-size:14px}
-[hidden]{display:none!important}
-footer.band{border-top:1px solid var(--line);color:var(--grey);font-size:14px}
-@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr) auto}.row .w{grid-column:1/-1}.grid2{grid-template-columns:minmax(0,1fr)}}
+input[type=text],input[type=url]{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px}
+footer{color:var(--grey);font-size:13px;padding-block:24px 130px}
+
+@media(max-width:600px){
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .tally div{padding:12px}
+  .sw span{display:none}
+  .lede{display:none}
+  .seg button{padding:8px 9px;font-size:13px;flex:1 1 auto}
+  .coach{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="band">
-  <div class="wrap">
-    <div class="brand"><b>Overload</b><span id="src">Cargando datos…</span><button class="btn small" id="hdr-connect" hidden>Conectar Hevy</button></div>
+<header>
+  <div class="wrap top">
+    <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--acc)"/><rect x="7" y="17" width="4.5" height="8" rx="2" fill="#fff" opacity=".55"/><rect x="13.75" y="12.5" width="4.5" height="12.5" rx="2" fill="#fff" opacity=".8"/><rect x="20.5" y="7" width="4.5" height="18" rx="2" fill="#fff"/></svg>Overload</div>
+    <span class="sp"></span>
+    <button class="ghostbtn" id="lang" aria-label="Language">EN</button>
+    <button class="btn" id="hdr-connect" hidden>Conectar Hevy</button>
+  </div>
+  <div class="wrap hero">
+    <p class="src" id="src">Cargando datos…</p>
     <h1 id="headline">Tu próxima sesión, ya calculada</h1>
     <p class="lede" id="lede">Lee tus entrenos de Hevy, aplica doble progresión a cada ejercicio, explica por qué se estanca y escribe los pesos en tu rutina cuando tú lo apruebas.</p>
     <div class="tally" id="tally"></div>
     <section class="coach" id="coach" aria-live="polite"></section>
   </div>
 </header>
-<nav><div class="wrap" role="tablist">
+<nav><div class="wrap"><div class="seg" role="tablist">
   <button role="tab" id="t-next" aria-selected="true" data-tab="next">Próxima sesión</button>
   <button role="tab" id="t-stall" aria-selected="false" data-tab="stall">Estancamientos</button>
   <button role="tab" id="t-how" aria-selected="false" data-tab="how">Cómo decide</button>
-  <button role="tab" id="t-connect" aria-selected="false" data-tab="connect">Conectar Hevy</button>
-  <button class="lang" id="lang" aria-label="Language">EN</button>
-</div></nav>
+  <button role="tab" id="t-connect" aria-selected="false" data-tab="connect">Conectar</button>
+</div></div></nav>
 
 <main>
-  <section class="band" id="v-next"><div class="wrap">
+  <section id="v-next"><div class="wrap">
     <div id="deload"></div>
     <div class="chips" id="routines" role="group" aria-label="Rutina"></div>
     <div id="rows"></div>
-    <div class="cta">
-      <span class="muted" id="sel"></span>
-      <button class="btn" id="write">Escribir en mi rutina de Hevy</button>
-    </div>
     <div class="panel" id="preview" hidden></div>
   </div></section>
-
-  <section class="band" id="v-stall" hidden><div class="wrap" id="stalls"></div></section>
-
-  <section class="band" id="v-how" hidden><div class="wrap" id="how"></div></section>
-
-  <section class="band" id="v-connect" hidden><div class="wrap" id="connect"></div></section>
+  <section id="v-stall" hidden><div class="wrap" id="stalls"></div></section>
+  <section id="v-how" hidden><div class="wrap" id="how"></div></section>
+  <section id="v-connect" hidden><div class="wrap" id="connect"></div></section>
 </main>
-<footer class="band"><div class="wrap" id="foot"></div></footer>
+<footer><div class="wrap" id="foot"></div></footer>
+<div class="bar" id="bar"><div class="in">
+  <span class="muted" id="sel"></span>
+  <button class="btn" id="write">Escribir en mi rutina de Hevy</button>
+</div></div>
 <script type="module" src="./app.js"></script>
 </body>
 </html>

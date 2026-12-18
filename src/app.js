@@ -15,9 +15,9 @@ const T = {
     headline: (c) => c.stalled ? `${c.stalled} ejercicios estancados; el resto, con su peso de hoy` : 'Todo progresa: estos son tus pesos de hoy',
     lede: 'Lee tus entrenos de Hevy, aplica doble progresión a cada ejercicio, explica por qué se estanca y escribe los pesos en tu rutina cuando tú lo apruebas.',
     tally: ['progresando', 'en vigilancia', 'estancados'],
-    tabs: ['Próxima sesión', 'Estancamientos', 'Cómo decide', 'Conectar Hevy'],
+    tabs: ['Próxima sesión', 'Estancamientos', 'Cómo decide', 'Conectar'],
     act: { increase: 'Sube', hold: 'Mantén', decrease: 'Baja', harder: 'Más difícil' },
-    last: 'Última', reps: 'reps',
+    last: 'Última', reps: 'reps', cols: ['Serie', 'Anterior', 'kg', 'Reps'], coachLbl: 'Nota del entrenador', readAll: 'Leer la nota completa', more: (n) => n === 1 ? 'Otra causa posible' : `Otras ${n} causas posibles`, jsonLbl: 'Ver el JSON que se envía',
     why: {
       increase: (a) => `Hiciste ${a.range.hi}+ reps en todas las series. Sube y vuelve a empezar desde ${a.range.lo}.`,
       hold: (a) => `Aún no llegas a ${a.range.hi} en todas (rango ${a.range.lo}–${a.range.hi}). Suma 1 rep a la serie más floja.`,
@@ -77,9 +77,9 @@ const T = {
     headline: (c) => c.stalled ? `${c.stalled} exercises have stalled; the rest have today's weight ready` : "Everything is progressing: here are today's weights",
     lede: 'Reads your Hevy workouts, applies double progression to every exercise, explains why a lift stalls, and writes the weights into your routine once you approve them.',
     tally: ['progressing', 'to watch', 'stalled'],
-    tabs: ['Next session', 'Plateaus', 'How it decides', 'Connect Hevy'],
+    tabs: ['Next session', 'Plateaus', 'How it decides', 'Connect'],
     act: { increase: 'Add weight', hold: 'Hold', decrease: 'Drop', harder: 'Harder' },
-    last: 'Last', reps: 'reps',
+    last: 'Last', reps: 'reps', cols: ['Set', 'Previous', 'kg', 'Reps'], coachLbl: 'Coach note', readAll: 'Read the full note', more: (n) => n === 1 ? 'One more possible cause' : `${n} more possible causes`, jsonLbl: 'See the JSON that is sent',
     why: {
       increase: (a) => `You hit ${a.range.hi}+ reps on every set. Go up and restart from ${a.range.lo}.`,
       hold: (a) => `Not at ${a.range.hi} on every set yet (range ${a.range.lo}–${a.range.hi}). Add 1 rep to your weakest set.`,
@@ -191,13 +191,19 @@ async function finishOAuth() {
 }
 
 // ---------------- render ----------------
+const svgI = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  increase: svgI('<path d="M12 19V5M5 12l7-7 7 7"/>'), decrease: svgI('<path d="M12 5v14M5 12l7 7 7-7"/>'),
+  hold: svgI('<path d="M5 9h14M5 15h14"/>'), harder: svgI('<path d="M12 5v14M5 12h14"/>'),
+  spark: svgI('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>'),
+};
 function renderHeader() {
   const c = S.res.counts;
   $('src').textContent = (S.mode === 'demo' ? t().src_demo : t().src_live(S.workouts.length))
     + (S.authError ? (L === 'es' ? ' · No se pudo conectar con Hevy: ' : ' · Could not connect to Hevy: ') + S.authError : '');
   $('headline').textContent = t().headline(c);
   $('lede').textContent = t().lede;
-  $('tally').innerHTML = [['progressing', ''], ['watch', ''], ['stalled', 'st']]
+  $('tally').innerHTML = [['progressing', ''], ['watch', 'w'], ['stalled', 'st']]
     .map(([k, cl], i) => `<div class="${cl}"><strong>${c[k]}</strong><small>${t().tally[i]}</small></div>`).join('');
   document.querySelectorAll('nav [data-tab]').forEach((b, i) => { b.textContent = t().tabs[i]; b.setAttribute('aria-selected', b.dataset.tab === S.tab); });
   $('lang').textContent = L === 'es' ? 'EN' : 'ES';
@@ -214,9 +220,12 @@ function renderCoach() {
   const c = S.coach; if (!c) { box.innerHTML = ''; return; }
   const note = c.example ? c[L] : c;
   const names = new Map(S.res.exercises.map((a) => [a.key, a.title]));
-  box.innerHTML = `<h2>${esc(note.headline)}</h2>` + note.paragraphs.map((p) => `<p>${esc(p.text)}</p>` +
-    (p.refs.length ? `<div class="refs-row">${p.refs.filter((r) => names.has(r)).map((r) => `<button class="ref-chip" data-ref="${esc(r)}">${esc(names.get(r))}</button>`).join('')}</div>` : '')).join('') +
-    `<p class="by">${esc(t().coachBy(c.model || 'Claude', !!c.example))}</p>`;
+  const para = (p) => `<p>${esc(p.text)}</p>` +
+    (p.refs.length ? `<div class="refs-row">${p.refs.filter((r) => names.has(r)).map((r) => `<button class="ref-chip" data-ref="${esc(r)}">${esc(names.get(r))}</button>`).join('')}</div>` : '');
+  const [first, ...rest] = note.paragraphs;
+  box.innerHTML = `<div class="lbl">${ICON.spark}${esc(t().coachLbl)}</div><h2>${esc(note.headline)}</h2>` + (first ? para(first) : '') +
+    (rest.length ? `<details class="more"><summary>${esc(t().readAll)}</summary>${rest.map(para).join('')}<p class="by">${esc(t().coachBy(c.model || 'Claude', !!c.example))}</p></details>`
+      : `<p class="by">${esc(t().coachBy(c.model || 'Claude', !!c.example))}</p>`);
 }
 
 function jumpTo(key) {
@@ -241,16 +250,24 @@ function renderNext() {
     `<button class="chip" data-r="${esc(r.id)}" aria-pressed="${r.id === S.routineId}">${esc(r.title)}</button>`).join('');
   const rows = routineRows();
   $('rows').innerHTML = rows.map(({ a }) => {
-    const w = a.action === 'harder' ? '+' : `${kg(a.next.weight)}<small> kg</small>`;
     const flags = [a.next.bigStep ? t().bigStep(a.next.bigStep, a) : '', a.range.inferred ? t().inferred : '', a.anomaly ? t().anomaly(a.anomaly) : '']
       .filter(Boolean).map((f) => `<p class="flag">${esc(f)}</p>`).join('');
-    return `<div class="row" data-key="${esc(a.key)}">
-      <div class="w"><div class="big">${w}</div><div class="reps">${esc(a.next.reps.join(' / '))} ${t().reps}</div></div>
-      <div><div class="name"><span class="pill p-${a.action}">${esc(t().act[a.action])}</span>${esc(a.title)}</div>
-        <p class="why">${esc(t().why[a.action](a))} ${esc(t().rir[a.rir])}.</p>
-        <p class="why">${t().last}: ${esc(kg(a.last.weight))} kg × ${esc(a.last.reps.join('/'))} · ${fmtDate(a.last.date)}</p>${flags}</div>
-      <label class="toggle"><input type="checkbox" data-k="${esc(a.key)}" ${S.approved.has(a.key) ? 'checked' : ''}>${t().apply}</label>
-    </div>`;
+    const n = Math.max(a.next.reps.length, a.last.reps.length);
+    const wNow = a.action === 'harder' ? '+' : kg(a.next.weight);
+    const wCls = a.action === 'increase' ? 'up' : a.action === 'decrease' ? 'down' : '';
+    const body = Array.from({ length: n }, (_, i) => {
+      const pr = a.last.reps[i], nr = a.next.reps[i];
+      return `<tr><td>${i + 1}</td><td class="prev">${pr != null ? `${esc(kg(a.last.weight))} kg × ${esc(pr)}` : '–'}</td>
+        <td class="now ${wCls}">${nr != null ? esc(wNow) : ''}</td><td class="now${nr != null && pr != null && nr > pr && !wCls ? ' up' : ''}">${nr != null ? esc(nr) : ''}</td></tr>`;
+    }).join('');
+    const c = t().cols;
+    return `<article class="ex" data-key="${esc(a.key)}">
+      <div class="ex-h"><span class="ico ${a.action}">${ICON[a.action]}</span>
+        <div class="ex-t"><b>${esc(a.title)}</b><span class="${a.action}"><em>${esc(t().act[a.action])}</em> · ${esc(a.range.lo)}–${esc(a.range.hi)} ${t().reps} · ${esc(t().rir[a.rir])}</span></div>
+        <label class="sw"><span>${t().apply}</span><input type="checkbox" role="switch" data-k="${esc(a.key)}" ${S.approved.has(a.key) ? 'checked' : ''} aria-label="${esc(t().apply + ': ' + a.title)}"></label></div>
+      <table class="sets"><thead><tr><th>${c[0]}</th><th>${c[1]}</th><th>${c[2]}</th><th>${c[3]}</th></tr></thead><tbody>${body}</tbody></table>
+      <p class="why">${esc(t().why[a.action](a))} ${t().last}: ${fmtDate(a.last.date)}.</p>${flags}
+    </article>`;
   }).join('');
   const n = rows.filter(({ a }) => S.approved.has(a.key)).length;
   $('sel').textContent = t().selected(n);
@@ -277,40 +294,41 @@ function spark(a) {
 
 function renderStalls() {
   const list = S.res.exercises.filter((a) => a.status !== 'progressing').sort((x, y) => (y.status === 'stalled') - (x.status === 'stalled') || y.weeksSince - x.weeksSince);
-  $('stalls').innerHTML = `<h2>${t().stallTitle}</h2>` + (list.length ? list.map((a) => `
+  const cause = (c) => { const [title, ev, fix] = t().cause[c.code];
+    return `<div class="cause"><b>${esc(title)} <span class="conf">· ${esc(t().conf[c.confidence])}</span></b>
+      <p class="ev">${esc(ev(c.evidence))}</p><p class="fix">${esc(fill(fix, c.evidence))}</p><div class="ref">${esc(REFS[c.ref] || '')}</div></div>`; };
+  $('stalls').innerHTML = `<h2 class="sec">${t().stallTitle}</h2>` + (list.length ? list.map((a) => `
     <article class="card ${a.status}" data-key="${esc(a.key)}">
-      <header><h3>${esc(a.title)}</h3><span class="weeks">${esc(t().weeks(a.weeksSince, a))}</span></header>
-      <div class="muted">${esc(t().last)}: ${esc(kg(a.last.weight))} kg × ${esc(a.last.reps.join('/'))} · ${esc(t().sessions(a.sinceProgress))} · ${esc(a.range.lo)}–${esc(a.range.hi)} ${t().reps}</div>
+      <div class="card-h"><h3>${esc(a.title)}</h3><span class="badge">${esc(t().weeks(a.weeksSince, a))}</span></div>
+      <div class="meta">${esc(t().last)}: ${esc(kg(a.last.weight))} kg × ${esc(a.last.reps.join('/'))} · ${esc(t().sessions(a.sinceProgress))} · ${esc(a.range.lo)}–${esc(a.range.hi)} ${t().reps}</div>
       ${a.anomaly ? `<p class="flag">${esc(t().anomaly(a.anomaly))}</p>` : ''}
-      <div class="grid2"><div>${spark(a)}</div><div>${a.causes.map((c) => {
-        const [title, ev, fix] = t().cause[c.code];
-        return `<div class="cause"><b>${esc(title)} <span class="conf">· ${esc(t().conf[c.confidence])}</span></b>
-          <p class="ev">${esc(ev(c.evidence))}</p><p>${esc(fill(fix, c.evidence))}</p><div class="ref">${esc(REFS[c.ref] || '')}</div></div>`;
-      }).join('')}</div></div>
+      <div class="grid2"><div>${spark(a)}</div><div>${a.causes.length ? cause(a.causes[0]) : ''}
+        ${a.causes.length > 1 ? `<details class="more"><summary>${esc(t().more(a.causes.length - 1))}</summary>${a.causes.slice(1).map(cause).join('')}</details>` : ''}</div></div>
     </article>`).join('') : `<p>${t().stallNone}</p>`);
 }
 
 function renderHow() {
-  $('how').innerHTML = `<h2>${t().howTitle}</h2><ul class="rules">${t().how.map((x) => `<li>${x}</li>`).join('')}</ul>
-    <h3>${t().refsTitle}</h3><ul class="refs">${Object.values(REFS).map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`;
+  $('how').innerHTML = `<h2 class="sec">${t().howTitle}</h2><ul class="rules">${t().how.map((x) => `<li>${x}</li>`).join('')}</ul>
+    <h3 style="margin-top:22px">${t().refsTitle}</h3><ul class="refs">${Object.values(REFS).map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`;
 }
 
 function renderConnect() {
   const live = S.mode === 'live';
-  $('connect').innerHTML = `<h2>${t().connTitle}</h2><p class="lede">${cfg.hosted ? t().connReady : t().connText}</p>
+  $('connect').innerHTML = `<div class="card"><h2 class="sec" style="margin-top:0">${t().connTitle}</h2><p class="muted">${cfg.hosted ? t().connReady : t().connText}</p>
     <div class="connect" ${cfg.hosted ? 'hidden' : ''}>
       <label class="f">${t().connBackend}<input type="url" id="cfg-backend" value="${esc(cfg.backend)}" placeholder="https://overload.example.workers.dev"></label>
       <label class="f">${t().connClient}<input type="text" id="cfg-client" value="${esc(cfg.client)}" autocomplete="off"></label>
     </div>
     <p style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px">
       <button class="btn" id="oauth">${t().connBtn}</button>
-      ${live ? `<button class="btn ghost" id="logout">${t().connOut}</button>` : ''}
-    </p>`;
+      ${live ? `<button class="btn sec" id="logout">${t().connOut}</button>` : ''}
+    </p></div>`;
 }
 
 function render() {
   renderHeader(); renderCoach(); renderNext(); renderStalls(); renderHow(); renderConnect();
   for (const k of ['next', 'stall', 'how', 'connect']) $('v-' + k).hidden = S.tab !== k;
+  $('bar').hidden = S.tab !== 'next';
 }
 
 // ---------------- write-back ----------------
@@ -322,11 +340,11 @@ function showPreview() {
   if (!patch.changes.length) { box.textContent = t().noChanges; return; }
   const json = JSON.stringify(patch.body, null, 2);
   box.innerHTML = `<h3>${esc(t().prevTitle(patch.title))}</h3><p class="muted">${S.mode === 'demo' ? t().prevDemo : t().prevLive}</p>
-    <ul class="diff">${patch.changes.map((c) => `<li><b>${esc(c.title)}</b>: ${c.from === c.to ? esc(kg(c.to)) + ' kg' : `${esc(kg(c.from))} → <b>${esc(kg(c.to))} kg</b>`} · 🤖 ${esc(c.note)}</li>`).join('')}</ul>
-    <p style="display:flex;gap:12px;flex-wrap:wrap">
+    <ul class="diff">${patch.changes.map((c) => `<li><b>${esc(c.title)}</b>: ${c.from === c.to ? esc(kg(c.to)) + ' kg' : `${esc(kg(c.from))} → <b>${esc(kg(c.to))} kg</b>`}<span class="note">🤖 ${esc(c.note)}</span></li>`).join('')}</ul>
+    <div class="acts">
       ${S.mode === 'live' ? `<button class="btn" id="confirm">${t().confirm}</button>` : ''}
-      <button class="btn ghost" id="copy">${t().copy}</button><span class="muted" id="wmsg"></span></p>
-    <pre id="json"></pre>`;
+      <button class="btn sec" id="copy">${t().copy}</button><span class="muted" id="wmsg"></span></div>
+    <details class="json"><summary>${esc(t().jsonLbl)}</summary><pre id="json"></pre></details>`;
   $('json').textContent = json;
   $('copy').onclick = async () => { try { await navigator.clipboard.writeText(json); $('wmsg').textContent = t().copied; } catch {} };
   if ($('confirm')) $('confirm').onclick = async () => {
@@ -339,7 +357,7 @@ function showPreview() {
 
 // ---------------- events ----------------
 document.addEventListener('click', (e) => {
-  const tab = e.target.closest('[data-tab]'); if (tab) { S.tab = tab.dataset.tab; location.hash = S.tab === 'next' ? '' : S.tab; render(); document.querySelector('nav').scrollIntoView({ block: 'start' }); return; }
+  const tab = e.target.closest('[data-tab]'); if (tab) { S.tab = tab.dataset.tab; location.hash = S.tab === 'next' ? '' : S.tab; render(); const nv = document.querySelector('nav'); if (scrollY > nv.offsetTop) scrollTo({ top: nv.offsetTop }); return; }
   const chip = e.target.closest('[data-r]'); if (chip) { S.routineId = chip.dataset.r; $('preview').hidden = true; render(); return; }
   if (e.target.id === 'lang') { L = L === 'es' ? 'en' : 'es'; prefs.set('ov-lang', L); render(); if (S.mode === 'live') loadCoach(); return; }
   if (e.target.id === 'write') { showPreview(); return; }
