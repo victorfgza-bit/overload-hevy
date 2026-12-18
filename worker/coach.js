@@ -21,7 +21,7 @@ You receive the output of a deterministic progression engine as JSON. Rules:
 - Plain, direct, encouraging but not hype. No emojis. Max 120 words in total.
 - Write in the language given in "lang".`;
 
-// Free path: Cloudflare Workers AI (10,000 free Neurons/day on Workers Free; a note costs ~40, and past the
+// Free path: Cloudflare Workers AI (10,000 free Neurons/day on Workers Free; a note costs ~60-160, and past the
 // allowance requests just fail until 00:00 UTC, nothing is billed). Used when no ANTHROPIC_API_KEY is set.
 const FREE_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 
@@ -50,7 +50,7 @@ async function freeNote(env, facts, lang) {
     { role: 'system', content: SYSTEM + '\nReply with only a JSON object: {"headline": string, "paragraphs": [{"text": string, "refs": [exercise id, ...]}]}.' },
     { role: 'user', content: JSON.stringify({ lang, ...facts }) },
   ];
-  const base = { messages, max_completion_tokens: 1200, temperature: 0.3 };
+  const base = { messages, max_completion_tokens: 4000, temperature: 0.3, chat_template_kwargs: { enable_thinking: false } };
   let out;
   try { out = await env.AI.run(FREE_MODEL, { ...base, response_format: { type: 'json_schema', json_schema: SCHEMA } }); }
   catch { out = await env.AI.run(FREE_MODEL, base); }
