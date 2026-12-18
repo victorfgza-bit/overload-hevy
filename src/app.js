@@ -176,7 +176,7 @@ function startOAuth() {
   const state = crypto.getRandomValues(new Uint32Array(4)).join('-');
   store.set('ov-state', state);
   const u = new URL('https://hevy.com/oauth/authorize');
-  u.search = new URLSearchParams({ response_type: 'code', client_id: cfg.client, redirect_uri: location.origin + location.pathname, scope: SCOPES, state }).toString();
+  u.search = new URLSearchParams({ client_id: cfg.client, redirect_uri: location.origin + location.pathname, state }).toString();
   location.href = u.toString();
 }
 async function finishOAuth() {

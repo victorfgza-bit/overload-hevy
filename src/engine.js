@@ -247,7 +247,20 @@ export function stripCoachNote(notes) {
   return notes.split('\n').filter((l) => !l.startsWith(COACH_TAG)).join('\n').trim();
 }
 
+// The user's own notes on a routine exercise, as PUT pinned_notes input ({content}).
+// Hevy returns pinned_notes [{id, content, created_at}]; older payloads may carry a single `notes` string.
+function userNotes(ex) {
+  if (Array.isArray(ex.pinned_notes)) {
+    return ex.pinned_notes.map((n) => ({ content: n.content })).filter((n) => n.content && !n.content.startsWith(COACH_TAG));
+  }
+  const legacy = stripCoachNote(ex.notes);
+  return legacy ? [{ content: legacy }] : [];
+}
+const allNotes = (ex) => (Array.isArray(ex.pinned_notes) ? ex.pinned_notes.map((n) => ({ content: n.content }))
+  : ex.notes ? [{ content: ex.notes }] : []);
+
 // Returns { routineId, title, body (PUT /v1/routines/{id}), changes: [...] }
+// Untouched exercises are sent back exactly as they were (Hevy's PUT replaces the whole routine).
 export function buildRoutinePatch(routine, analysis, approvedKeys, noteFor) {
   const byKey = new Map(analysis.exercises.map((a) => [a.key, a]));
   const changes = [];
@@ -257,22 +270,23 @@ export function buildRoutinePatch(routine, analysis, approvedKeys, noteFor) {
       exercise_template_id: ex.exercise_template_id,
       superset_id: ex.superset_id ?? null,
       rest_seconds: ex.rest_seconds ?? null,
-      notes: ex.notes ?? null,
+      pinned_notes: allNotes(ex),
       sets: ex.sets.map((s) => ({ type: s.type, weight_kg: s.weight_kg ?? null, reps: s.reps ?? null,
-        ...(s.duration_seconds != null ? { duration_seconds: s.duration_seconds } : {}),
+        distance_meters: s.distance_meters ?? null, duration_seconds: s.duration_seconds ?? null,
+        custom_metric: s.custom_metric ?? null,
         ...(s.rep_range ? { rep_range: { start: s.rep_range.start, end: s.rep_range.end } } : {}) })),
     };
     if (!a || !approvedKeys.has(a.key)) return base;
     const oldW = base.sets.find((s) => s.weight_kg != null)?.weight_kg ?? null;
     const newW = a.bodyweight ? oldW : a.next.weight;
     const note = noteFor(a);
-    const user = stripCoachNote(ex.notes);
-    base.notes = [user, `${COACH_TAG} ${note}`].filter(Boolean).join('\n');
+    base.pinned_notes = [...userNotes(ex), { content: `${COACH_TAG} ${note}` }];
     base.sets = base.sets.map((s) => (s.type === 'warmup' || s.weight_kg == null && a.bodyweight ? s : { ...s, weight_kg: newW }));
     changes.push({ key: a.key, title: a.title, from: oldW, to: newW, note });
     return base;
   });
-  return { routineId: routine.id, title: routine.title, body: { routine: { title: routine.title, notes: routine.notes ?? null, exercises } }, changes };
+  return { routineId: routine.id, title: routine.title,
+    body: { routine: { title: routine.title, folder_id: routine.folder_id ?? null, notes: routine.notes ?? null, exercises } }, changes };
 }
 
 // ---------- 6. compact facts for the AI coach note ----------

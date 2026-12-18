@@ -55,10 +55,10 @@ ok('step is the smallest jump the lifter already used', () => {
 
 ok('routine patch keeps user notes, replaces the coach line and only touches approved exercises', () => {
   const r = run([wk(50, [[60, 10], [60, 10], [60, 10]]), wk(57, [[60, 10], [60, 10], [60, 10]])]);
-  const rt = routine()[0]; rt.exercises[0].notes = 'mi nota\n🤖 old';
+  const rt = routine()[0]; rt.exercises[0].notes = null; rt.exercises[0].pinned_notes = [{ id: 'n1', content: 'mi nota' }, { id: 'n2', content: '🤖 old' }];
   const p = buildRoutinePatch(rt, r, new Set(['EX1']), (a) => `${a.next.weight} kg`);
   const ex = p.body.routine.exercises[0];
-  assert.equal(ex.notes, 'mi nota\n🤖 65 kg');
+  assert.deepEqual(ex.pinned_notes, [{ content: 'mi nota' }, { content: '🤖 65 kg' }]);
   assert.ok(ex.sets.every((s) => s.weight_kg === 65 && s.rep_range.start === 6));
   assert.equal(ex.rest_seconds, 120);
   const none = buildRoutinePatch(rt, r, new Set(), () => '');

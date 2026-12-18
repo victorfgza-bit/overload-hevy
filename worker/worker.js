@@ -9,7 +9,7 @@
 import { analyze, coachFacts } from '../src/engine.js';
 import { coachNote } from './coach.js';
 
-const HEVY_TOKEN_URL = 'https://hevy.com/api/token'; // check against developers.hevy.com/authentication
+const HEVY_TOKEN_URL = 'https://hevy.com/api/token'; // verified against developers.hevy.com/authentication (18 Dec 2026)
 const HEVY_API = 'https://api.hevyapp.com';
 const ALLOWED = [
   ['GET', /^\/v1\/workouts$/],
@@ -40,7 +40,7 @@ export default {
       const r = await fetch(HEVY_TOKEN_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri, client_id: env.HEVY_CLIENT_ID, client_secret: env.HEVY_CLIENT_SECRET }),
+        body: new URLSearchParams({ grant_type: 'authorization_code', code, client_id: env.HEVY_CLIENT_ID, client_secret: env.HEVY_CLIENT_SECRET }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) return json(env, { error: d.error_description || d.error || 'token exchange failed' }, r.status);

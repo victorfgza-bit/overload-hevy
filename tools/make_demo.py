@@ -103,7 +103,7 @@ for w in reversed(workouts):
 routines = []
 for name in ('Push', 'Pull', 'Legs'):
     routines.append({'id': RID[name], 'title': name, 'folder_id': None, 'notes': None, 'exercises': [
-        {'index': k, 'title': title, 'exercise_template_id': tid, 'notes': None, 'superset_id': None, 'rest_seconds': 120,
+        {'index': k, 'title': title, 'exercise_template_id': tid, 'pinned_notes': [], 'superset_id': None, 'rest_seconds': 120,
          'sets': [{'index': j, 'type': 'normal', 'weight_kg': last.get(tid), 'reps': None, 'rep_range': {'start': lo, 'end': hi}} for j in range(n)]}
         for k, (r, tid, title, lo, hi, n, fn) in enumerate([e for e in EX if e[0] == name])]})
 def dump(path, arr):
