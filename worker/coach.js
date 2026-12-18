@@ -29,9 +29,10 @@ function parseNote(out) {
   let v = out?.response ?? out?.choices?.[0]?.message?.content ?? out;
   if (typeof v === 'string') {
     const m = v.replace(/```(?:json)?/g, '').match(/\{[\s\S]*\}/);
-    if (!m) throw new Error('no JSON in model output');
+    if (!m) throw new Error('no JSON in model output: ' + JSON.stringify(out).slice(0, 600));
     v = JSON.parse(m[0]);
   }
+  if (v === out) throw new Error('unknown model output: ' + JSON.stringify(out).slice(0, 600));
   if (!v || typeof v.headline !== 'string' || !Array.isArray(v.paragraphs)) throw new Error('bad note shape');
   return v;
 }
